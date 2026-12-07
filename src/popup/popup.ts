@@ -1,4 +1,4 @@
-import { formatForObsidian } from '../formatter/obsidian';
+import { formatForObsidian, type FormattedNote } from '../formatter/obsidian';
 import { getSettings, saveSettings } from '../storage/settings';
 import {
   downloadNoteFallback,
@@ -6,21 +6,34 @@ import {
   getVaultHandle,
   writeNoteToVault,
 } from '../storage/vault';
-import type { ContentMessage, ContentResponse } from '../types';
+import type { ContentMessage, ContentResponse, ExportSettings } from '../types';
 
 const platformBadge = document.getElementById('platform-badge') as HTMLSpanElement;
 const vaultStatus = document.getElementById('vault-status') as HTMLDivElement;
 const connectVaultBtn = document.getElementById('connect-vault') as HTMLButtonElement;
 const attachmentsFolderInput = document.getElementById('attachments-folder') as HTMLInputElement;
+const extraTagsInput = document.getElementById('extra-tags') as HTMLInputElement;
 const datePrefixInput = document.getElementById('date-prefix') as HTMLInputElement;
 const includeThinkingInput = document.getElementById('include-thinking') as HTMLInputElement;
 const useCalloutsInput = document.getElementById('use-callouts') as HTMLInputElement;
 const exportBtn = document.getElementById('export-btn') as HTMLButtonElement;
+const copyBtn = document.getElementById('copy-btn') as HTMLButtonElement;
 const feedbackEl = document.getElementById('feedback') as HTMLDivElement;
 
-function showFeedback(text: string, type: 'ok' | 'err') {
+function showFeedback(text: string, type: 'ok' | 'err', obsidianUrl?: string) {
   feedbackEl.textContent = text;
   feedbackEl.className = `feedback ${type}`;
+  if (obsidianUrl) {
+    feedbackEl.appendChild(document.createElement('br'));
+    const link = document.createElement('a');
+    link.href = obsidianUrl;
+    link.textContent = 'Open in Obsidian';
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      chrome.tabs.create({ url: obsidianUrl });
+    });
+    feedbackEl.appendChild(link);
+  }
   feedbackEl.hidden = false;
 }
 
@@ -42,6 +55,7 @@ let cachedVaultHandle: FileSystemDirectoryHandle | null = null;
 async function init() {
   const settings = await getSettings();
   attachmentsFolderInput.value = settings.attachmentsFolder;
+  extraTagsInput.value = settings.extraTags;
   datePrefixInput.checked = settings.datePrefix;
   includeThinkingInput.checked = settings.includeThinking;
   useCalloutsInput.checked = settings.useCallouts;
@@ -63,6 +77,7 @@ async function init() {
   } else {
     platformBadge.textContent = 'Unsupported tab';
     exportBtn.disabled = true;
+    copyBtn.disabled = true;
   }
 }
 
@@ -70,12 +85,14 @@ const persistSettings = () =>
   saveSettings({
     notesFolder: '',
     attachmentsFolder: attachmentsFolderInput.value.trim() || 'Attachments',
+    extraTags: extraTagsInput.value.trim(),
     datePrefix: datePrefixInput.checked,
     includeThinking: includeThinkingInput.checked,
     useCallouts: useCalloutsInput.checked,
   });
 
 attachmentsFolderInput.addEventListener('change', persistSettings);
+extraTagsInput.addEventListener('change', persistSettings);
 datePrefixInput.addEventListener('change', persistSettings);
 includeThinkingInput.addEventListener('change', persistSettings);
 useCalloutsInput.addEventListener('change', persistSettings);
@@ -84,9 +101,32 @@ connectVaultBtn.addEventListener('click', () => {
   chrome.runtime.openOptionsPage();
 });
 
+async function extractAndFormat(settings: ExportSettings): Promise<FormattedNote> {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tab?.id) throw new Error('No active tab found.');
+
+  const response = (await chrome.tabs.sendMessage(tab.id, {
+    type: 'EXTRACT_CHAT',
+  } satisfies ContentMessage)) as ContentResponse | undefined;
+
+  if (!response) {
+    throw new Error('Could not reach the page. Try refreshing the chat tab.');
+  }
+  if (!response.ok) {
+    throw new Error(response.error);
+  }
+
+  return formatForObsidian(response.data, settings);
+}
+
+function setBusy(busy: boolean, label?: string) {
+  exportBtn.disabled = busy;
+  copyBtn.disabled = busy;
+  exportBtn.textContent = busy && label ? label : 'Export to Obsidian';
+}
+
 exportBtn.addEventListener('click', async () => {
-  exportBtn.disabled = true;
-  exportBtn.textContent = 'Exporting...';
+  setBusy(true, 'Exporting...');
   feedbackEl.hidden = true;
 
   try {
@@ -101,27 +141,16 @@ exportBtn.addEventListener('click', async () => {
     }
 
     const settings = await persistSettings();
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    if (!tab?.id) throw new Error('No active tab found.');
-
-    const response = (await chrome.tabs.sendMessage(tab.id, {
-      type: 'EXTRACT_CHAT',
-    } satisfies ContentMessage)) as ContentResponse | undefined;
-
-    if (!response) {
-      throw new Error('Could not reach the page. Try refreshing the chat tab.');
-    }
-    if (!response.ok) {
-      throw new Error(response.error);
-    }
-
-    const formatted = formatForObsidian(response.data, settings);
+    const formatted = await extractAndFormat(settings);
     const attCount = formatted.attachments.length;
     const attSuffix = attCount > 0 ? ` (+${attCount} attachment${attCount > 1 ? 's' : ''})` : '';
 
     if (vaultHandle) {
-      await writeNoteToVault(vaultHandle, formatted, settings);
-      showFeedback(`Saved to ${vaultHandle.name}: ${formatted.noteFilename}${attSuffix}`, 'ok');
+      const action = await writeNoteToVault(vaultHandle, formatted, settings);
+      const verb = action === 'updated' ? 'Updated existing note' : 'Created note';
+      const noteNameNoExt = formatted.noteFilename.replace(/\.md$/, '');
+      const obsidianUrl = `obsidian://open?vault=${encodeURIComponent(vaultHandle.name)}&file=${encodeURIComponent(noteNameNoExt)}`;
+      showFeedback(`${verb}: ${formatted.noteFilename}${attSuffix}`, 'ok', obsidianUrl);
     } else {
       const kind = await downloadNoteFallback(formatted, settings);
       showFeedback(
@@ -133,8 +162,28 @@ exportBtn.addEventListener('click', async () => {
     const msg = err instanceof Error ? err.message : String(err);
     showFeedback(msg, 'err');
   } finally {
-    exportBtn.disabled = false;
-    exportBtn.textContent = 'Export Chat to Obsidian';
+    setBusy(false);
+  }
+});
+
+copyBtn.addEventListener('click', async () => {
+  setBusy(true, 'Copying...');
+  feedbackEl.hidden = true;
+
+  try {
+    const settings = await persistSettings();
+    const formatted = await extractAndFormat(settings);
+    await navigator.clipboard.writeText(formatted.markdown);
+    const attNote =
+      formatted.attachments.length > 0
+        ? ` (${formatted.attachments.length} attachment${formatted.attachments.length > 1 ? 's' : ''} not copied)`
+        : '';
+    showFeedback(`Copied Markdown to clipboard${attNote}.`, 'ok');
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    showFeedback(msg, 'err');
+  } finally {
+    setBusy(false);
   }
 });
 

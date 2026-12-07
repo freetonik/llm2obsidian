@@ -23,6 +23,10 @@
           <span>Attachments folder</span>
           <input id="attachments-folder" type="text" placeholder="Attachments" />
         </label>
+        <label class="field">
+          <span>Extra tags (comma-separated)</span>
+          <input id="extra-tags" type="text" placeholder="research, coding" />
+        </label>
 
         <div class="toggles">
           <label class="checkbox">
@@ -41,7 +45,10 @@
       </div>
     </details>
 
-    <button id="export-btn" class="btn-primary" type="button">Export Chat to Obsidian</button>
+    <div class="actions-row">
+      <button id="export-btn" class="btn-primary" type="button">Export to Obsidian</button>
+      <button id="copy-btn" class="btn-outline" type="button" title="Copy Markdown to clipboard">Copy</button>
+    </div>
     <div id="feedback" class="feedback" hidden></div>
 
     <script type="module" src="popup.js"></script>

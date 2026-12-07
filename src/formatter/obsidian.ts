@@ -62,6 +62,13 @@ export function formatForObsidian(
     resolvedAttachments.push(entry);
   }
 
+  // Deduplicate tags: always include ai-chat and platform, plus any user extraTags
+  const extra = (settings.extraTags || '')
+    .split(',')
+    .map((t) => t.trim().replace(/^#+/, ''))
+    .filter(Boolean);
+  const tags = Array.from(new Set(['ai-chat', chat.platform, ...extra]));
+
   // YAML Frontmatter
   const frontmatterLines = [
     '---',
@@ -74,8 +81,7 @@ export function formatForObsidian(
     ...(chat.updatedAt ? [`updated: ${chat.updatedAt}`] : []),
     `exported: ${new Date().toISOString()}`,
     `tags:`,
-    `  - ai-chat`,
-    `  - ${chat.platform}`,
+    ...tags.map((t) => `  - ${t}`),
     '---',
   ];
 

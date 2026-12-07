@@ -137,8 +137,13 @@ button {
   flex-shrink: 0;
 }
 
+.actions-row {
+  display: flex;
+  gap: 8px;
+}
+
 .btn-primary {
-  width: 100%;
+  flex: 1;
   padding: 9px 12px;
   font-size: 13px;
   background: #6d28d9;
@@ -149,7 +154,21 @@ button {
   background: #5b21b6;
 }
 
-.btn-primary:disabled {
+.btn-outline {
+  padding: 9px 12px;
+  font-size: 13px;
+  background: #ffffff;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  flex-shrink: 0;
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: #f3f4f6;
+}
+
+.btn-primary:disabled,
+.btn-outline:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
@@ -160,6 +179,15 @@ button {
   border-radius: 6px;
   font-size: 12px;
   line-height: 1.4;
+  word-break: break-word;
+}
+
+.feedback a {
+  display: inline-block;
+  margin-top: 4px;
+  color: #5b21b6;
+  font-weight: 500;
+  text-decoration: underline;
 }
 
 .feedback.ok {

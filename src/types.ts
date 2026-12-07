@@ -34,6 +34,8 @@ export interface ExportSettings {
   notesFolder: string;
   /** Subfolder inside the Obsidian vault for binary attachments */
   attachmentsFolder: string;
+  /** Comma-separated extra tags appended to frontmatter */
+  extraTags: string;
   /** Use Obsidian callouts (> [!quote] User) vs plain headings (## User) */
   useCallouts: boolean;
   /** Include collapsible thinking/reasoning blocks when available */
@@ -45,6 +47,7 @@ export interface ExportSettings {
 export const DEFAULT_SETTINGS: ExportSettings = {
   notesFolder: '',
   attachmentsFolder: 'Attachments',
+  extraTags: '',
   useCallouts: false,
   includeThinking: true,
   datePrefix: true,

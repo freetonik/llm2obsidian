@@ -105,8 +105,17 @@ export async function writeNoteToVault(
   vaultHandle: FileSystemDirectoryHandle,
   note: FormattedNote,
   settings: ExportSettings,
-): Promise<void> {
+): Promise<'created' | 'updated'> {
   const notesDir = await getOrCreateSubdir(vaultHandle, settings.notesFolder);
+
+  let existed = false;
+  try {
+    await notesDir.getFileHandle(note.noteFilename, { create: false });
+    existed = true;
+  } catch {
+    existed = false;
+  }
+
   await writeFileToDir(notesDir, note.noteFilename, note.markdown);
 
   if (note.attachments.length > 0) {
@@ -115,6 +124,8 @@ export async function writeNoteToVault(
       await writeFileToDir(attDir, att.vaultFilename, base64ToUint8Array(att.dataBase64));
     }
   }
+
+  return existed ? 'updated' : 'created';
 }
 
 export async function downloadNoteFallback(
