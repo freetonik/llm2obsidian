@@ -6,8 +6,8 @@
     </linearGradient>
     <mask id="gem-cutout">
       <rect width="128" height="128" fill="white" />
-      <!-- Slim downward arrow aligned with the gem's lower facet slope -->
-      <polygon points="61,48 67,48 67,67 74,61 77,64 64,79 51,64 54,61 61,67" fill="black" />
+      <!-- Balanced chevron-style downward arrow aligned with the gem's lower facets -->
+      <polygon points="59,44 69,44 69,66 76,60 80,64 64,83 48,64 52,60 59,66" fill="black" />
     </mask>
   </defs>
   <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#bg)" />
