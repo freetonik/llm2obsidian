@@ -13,6 +13,7 @@ const vaultStatus = document.getElementById('vault-status') as HTMLDivElement;
 const connectVaultBtn = document.getElementById('connect-vault') as HTMLButtonElement;
 const attachmentsFolderInput = document.getElementById('attachments-folder') as HTMLInputElement;
 const extraTagsInput = document.getElementById('extra-tags') as HTMLInputElement;
+const obsidianVaultInput = document.getElementById('obsidian-vault') as HTMLInputElement;
 const datePrefixInput = document.getElementById('date-prefix') as HTMLInputElement;
 const includeThinkingInput = document.getElementById('include-thinking') as HTMLInputElement;
 const useCalloutsInput = document.getElementById('use-callouts') as HTMLInputElement;
@@ -56,6 +57,7 @@ async function init() {
   const settings = await getSettings();
   attachmentsFolderInput.value = settings.attachmentsFolder;
   extraTagsInput.value = settings.extraTags;
+  obsidianVaultInput.value = settings.obsidianVaultName;
   datePrefixInput.checked = settings.datePrefix;
   includeThinkingInput.checked = settings.includeThinking;
   useCalloutsInput.checked = settings.useCallouts;
@@ -86,6 +88,7 @@ const persistSettings = () =>
     notesFolder: '',
     attachmentsFolder: attachmentsFolderInput.value.trim() || 'Attachments',
     extraTags: extraTagsInput.value.trim(),
+    obsidianVaultName: obsidianVaultInput.value.trim(),
     datePrefix: datePrefixInput.checked,
     includeThinking: includeThinkingInput.checked,
     useCallouts: useCalloutsInput.checked,
@@ -93,6 +96,7 @@ const persistSettings = () =>
 
 attachmentsFolderInput.addEventListener('change', persistSettings);
 extraTagsInput.addEventListener('change', persistSettings);
+obsidianVaultInput.addEventListener('change', persistSettings);
 datePrefixInput.addEventListener('change', persistSettings);
 includeThinkingInput.addEventListener('change', persistSettings);
 useCalloutsInput.addEventListener('change', persistSettings);
@@ -154,7 +158,9 @@ exportBtn.addEventListener('click', async () => {
       const result = await writeNoteToVault(vaultHandle, formatted, settings, chatId);
       const verb = result.status === 'updated' ? 'Updated existing note' : 'Created note';
       const noteNameNoExt = result.filename.replace(/\.md$/, '');
-      const obsidianUrl = `obsidian://open?vault=${encodeURIComponent(vaultHandle.name)}&file=${encodeURIComponent(noteNameNoExt)}`;
+      const obsidianUrl = settings.obsidianVaultName
+        ? `obsidian://open?vault=${encodeURIComponent(settings.obsidianVaultName)}&file=${encodeURIComponent(noteNameNoExt)}`
+        : `obsidian://open?file=${encodeURIComponent(noteNameNoExt)}`;
       showFeedback(`${verb}: ${result.filename}${attSuffix}`, 'ok', obsidianUrl);
     } else {
       const kind = await downloadNoteFallback(formatted, settings);

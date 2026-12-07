@@ -36,6 +36,8 @@ export interface ExportSettings {
   attachmentsFolder: string;
   /** Comma-separated extra tags appended to frontmatter */
   extraTags: string;
+  /** Optional Obsidian vault name for obsidian://open (defaults to active vault) */
+  obsidianVaultName: string;
   /** Use Obsidian callouts (> [!quote] User) vs plain headings (## User) */
   useCallouts: boolean;
   /** Include collapsible thinking/reasoning blocks when available */
@@ -48,6 +50,7 @@ export const DEFAULT_SETTINGS: ExportSettings = {
   notesFolder: '',
   attachmentsFolder: 'Attachments',
   extraTags: '',
+  obsidianVaultName: '',
   useCallouts: false,
   includeThinking: true,
   datePrefix: true,
