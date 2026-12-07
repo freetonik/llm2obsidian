@@ -1,0 +1,173 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 310px;
+  margin: 0;
+  padding: 14px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  color: #1f2937;
+  background: #ffffff;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.badge {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.badge.ready {
+  background: #ede9fe;
+  color: #5b21b6;
+}
+
+.vault-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  margin-bottom: 10px;
+}
+
+.vault-status {
+  font-size: 12px;
+  color: #4b5563;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vault-status.connected {
+  color: #065f46;
+  font-weight: 500;
+}
+
+.settings-panel {
+  margin-bottom: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.settings-panel summary {
+  cursor: pointer;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #4b5563;
+  user-select: none;
+}
+
+.settings-panel[open] summary {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.settings-body {
+  padding: 10px;
+  display: grid;
+  gap: 10px;
+}
+
+.field {
+  display: grid;
+  gap: 3px;
+}
+
+.field span {
+  font-size: 11px;
+  color: #6b7280;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 12px;
+  background: #ffffff;
+}
+
+.toggles {
+  display: grid;
+  gap: 6px;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #374151;
+  cursor: pointer;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+.btn-secondary {
+  padding: 5px 9px;
+  font-size: 11px;
+  background: #e5e7eb;
+  color: #374151;
+  flex-shrink: 0;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 13px;
+  background: #6d28d9;
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #5b21b6;
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.feedback {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.feedback.ok {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.feedback.err {
+  background: #fef2f2;
+  color: #991b1b;
+}

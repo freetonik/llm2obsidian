@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="popup.css" />
+    <title>AI Chats to Obsidian</title>
+  </head>
+  <body>
+    <header>
+      <div class="title">AI Chats to Obsidian</div>
+      <span id="platform-badge" class="badge">Detecting...</span>
+    </header>
+
+    <section class="vault-bar">
+      <div id="vault-status" class="vault-status">No folder connected</div>
+      <button id="connect-vault" class="btn-secondary" type="button">Folder...</button>
+    </section>
+
+    <details class="settings-panel">
+      <summary>Settings</summary>
+      <div class="settings-body">
+        <label class="field">
+          <span>Attachments folder</span>
+          <input id="attachments-folder" type="text" placeholder="Attachments" />
+        </label>
+
+        <div class="toggles">
+          <label class="checkbox">
+            <input id="date-prefix" type="checkbox" />
+            <span>Prefix filename with date (YYYY-MM-DD)</span>
+          </label>
+          <label class="checkbox">
+            <input id="include-thinking" type="checkbox" />
+            <span>Include collapsible thinking blocks</span>
+          </label>
+          <label class="checkbox">
+            <input id="use-callouts" type="checkbox" />
+            <span>Use Obsidian callouts for messages</span>
+          </label>
+        </div>
+      </div>
+    </details>
+
+    <button id="export-btn" class="btn-primary" type="button">Export Chat to Obsidian</button>
+    <div id="feedback" class="feedback" hidden></div>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
