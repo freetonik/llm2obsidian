@@ -1,21 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <!-- Outer gem top facets -->
-  <polygon points="64,10 28,36 64,28" fill="#A855F7" />
-  <polygon points="64,10 100,36 64,28" fill="#7C3AED" />
-  <!-- Left & right upper side bevels -->
-  <polygon points="28,36 42,46 42,68 28,68" fill="#6D28D9" />
-  <polygon points="100,36 86,46 86,68 100,68" fill="#5B21B6" />
-  <!-- Upper shoulder facets -->
-  <polygon points="64,28 28,36 42,46" fill="#9333EA" />
-  <polygon points="64,28 100,36 86,46" fill="#6D28D9" />
-  <!-- Inner bright crystal face + specular highlight -->
-  <polygon points="64,28 42,46 42,68 86,68 86,46" fill="#7E22CE" />
-  <polygon points="64,28 42,46 42,68 58,42" fill="#C084FC" />
-  <polygon points="64,28 58,42 42,68 86,68 86,46" fill="#8B5CF6" />
-  <!-- Bottom of the gem becomes the downward arrow -->
-  <polygon points="14,68 64,68 64,118" fill="#5B21B6" />
-  <polygon points="114,68 64,68 64,118" fill="#3B0764" />
-  <!-- Inner arrow facet highlight for depth -->
-  <polygon points="42,68 64,68 64,100" fill="#6D28D9" />
-  <polygon points="86,68 64,68 64,100" fill="#4C1D95" />
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#312E81" />
+      <stop offset="100%" stop-color="#0F172A" />
+    </linearGradient>
+    <mask id="gem-cutout">
+      <rect width="128" height="128" fill="white" />
+      <!-- Slim downward arrow aligned with the gem's lower facet slope -->
+      <polygon points="61,48 67,48 67,67 74,61 77,64 64,79 51,64 54,61 61,67" fill="black" />
+    </mask>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#bg)" />
+  <g mask="url(#gem-cutout)">
+    <polygon points="64,17 33,42 64,35" fill="#FFFFFF" />
+    <polygon points="64,17 95,42 64,35" fill="#DDD6FE" />
+    <polygon points="33,42 45,50 45,82 33,86" fill="#EDE9FE" />
+    <polygon points="95,42 83,50 83,82 95,86" fill="#C4B5FD" />
+    <polygon points="64,35 33,42 45,50" fill="#F5F3FF" />
+    <polygon points="64,35 95,42 83,50" fill="#DDD6FE" />
+    <polygon points="64,35 45,50 45,82 64,93 83,82 83,50" fill="#F5F3FF" />
+    <polygon points="64,35 45,50 45,82 58,48" fill="#FFFFFF" />
+    <polygon points="33,86 45,82 64,93 64,111" fill="#DDD6FE" />
+    <polygon points="95,86 83,82 64,93 64,111" fill="#C4B5FD" />
+  </g>
 </svg>
