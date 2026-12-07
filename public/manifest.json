@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "AI Chats to Obsidian",
+  "name": "llm2obsidian",
   "version": "0.1.0",
   "description": "Export ChatGPT, Claude, and Gemini conversations to Obsidian Markdown with attachments and metadata.",
   "permissions": [
@@ -23,7 +23,7 @@
         "default": "Ctrl+Shift+E",
         "mac": "Command+Shift+E"
       },
-      "description": "Open AI Chats to Obsidian exporter"
+      "description": "Open llm2obsidian exporter"
     }
   },
   "options_ui": {

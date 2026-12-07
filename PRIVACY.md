@@ -1,8 +1,8 @@
-# Privacy Policy — AI Chats to Obsidian
+# Privacy Policy — llm2obsidian
 
 **Last updated:** December 7, 2026
 
-**AI Chats to Obsidian** is a local-first browser extension designed with zero telemetry and zero external servers.
+**llm2obsidian** is a local-first browser extension designed with zero telemetry and zero external servers.
 
 ## Data Collection
 

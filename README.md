@@ -1,4 +1,4 @@
-# AI Chats to Obsidian
+# llm2obsidian
 
 A minimal Manifest V3 Chrome extension to export conversations from **ChatGPT**, **Claude**, and **Gemini** into **Obsidian** as formatted Markdown files with attachments and YAML metadata.
 

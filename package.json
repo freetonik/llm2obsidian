@@ -1,5 +1,5 @@
 {
-  "name": "ai-chats-exporter",
+  "name": "llm2obsidian",
   "version": "0.1.0",
   "private": true,
   "description": "Minimal Chrome extension to export ChatGPT, Claude, and Gemini chats to Obsidian Markdown with attachments and metadata.",
