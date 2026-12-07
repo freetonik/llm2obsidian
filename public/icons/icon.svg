@@ -2,25 +2,21 @@
   <defs>
     <mask id="plus-cutout">
       <rect width="128" height="128" fill="white" />
-      <rect x="59" y="44" width="10" height="36" rx="2.5" fill="black" />
-      <rect x="46" y="57" width="36" height="10" rx="2.5" fill="black" />
+      <rect x="58" y="42" width="12" height="44" rx="3" fill="black" />
+      <rect x="42" y="58" width="44" height="12" rx="3" fill="black" />
     </mask>
   </defs>
   <g mask="url(#plus-cutout)">
-    <!-- Top peak facets -->
-    <polygon points="64,6 25,36 64,27" fill="#A855F7" />
-    <polygon points="64,6 103,36 64,27" fill="#7C3AED" />
-    <!-- Left & right side bevels -->
-    <polygon points="25,36 41,46 41,84 25,90" fill="#6D28D9" />
-    <polygon points="103,36 87,46 87,84 103,90" fill="#5B21B6" />
-    <!-- Upper shoulder facets -->
-    <polygon points="64,27 25,36 41,46" fill="#9333EA" />
-    <polygon points="64,27 103,36 87,46" fill="#6D28D9" />
-    <!-- Main center crystal face + specular highlight -->
-    <polygon points="64,27 41,46 41,84 64,97 87,84 87,46" fill="#7C3AED" />
-    <polygon points="64,27 41,46 41,84 56,43" fill="#C084FC" />
-    <!-- Bottom tip facets -->
-    <polygon points="25,90 41,84 64,97 64,122" fill="#5B21B6" />
-    <polygon points="103,90 87,84 64,97 64,122" fill="#4C1D95" />
+    <!-- Full-bleed faceted gem filling the 128x128 icon canvas -->
+    <polygon points="64,2 12,35 64,25" fill="#A855F7" />
+    <polygon points="64,2 116,35 64,25" fill="#7C3AED" />
+    <polygon points="12,35 33,47 33,87 12,93" fill="#6D28D9" />
+    <polygon points="116,35 95,47 95,87 116,93" fill="#5B21B6" />
+    <polygon points="64,25 12,35 33,47" fill="#9333EA" />
+    <polygon points="64,25 116,35 95,47" fill="#6D28D9" />
+    <polygon points="64,25 33,47 33,87 64,101 95,87 95,47" fill="#7C3AED" />
+    <polygon points="64,25 33,47 33,87 53,43" fill="#C084FC" />
+    <polygon points="12,93 33,87 64,101 64,126" fill="#5B21B6" />
+    <polygon points="116,93 95,87 64,101 64,126" fill="#4C1D95" />
   </g>
 </svg>
