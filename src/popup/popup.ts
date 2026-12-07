@@ -1,5 +1,5 @@
 import { formatForObsidian, type FormattedNote } from '../formatter/obsidian';
-import { getSettings, saveSettings } from '../storage/settings';
+import { getRecordedExport, getSettings, recordExport, saveSettings } from '../storage/settings';
 import {
   downloadNoteFallback,
   ensureReadWritePermission,
@@ -8,7 +8,7 @@ import {
   hasReadPermission,
   writeNoteToVault,
 } from '../storage/vault';
-import type { ChatIdResponse, ContentMessage, ContentResponse, ExportSettings } from '../types';
+import type { ContentMessage, ContentResponse, ExportSettings } from '../types';
 
 const platformBadge = document.getElementById('platform-badge') as HTMLSpanElement;
 const vaultStatus = document.getElementById('vault-status') as HTMLDivElement;
@@ -55,6 +55,25 @@ function detectPlatformLabel(url?: string): string | null {
     if (host === 'chatgpt.com' || host === 'chat.openai.com') return 'ChatGPT';
     if (host === 'claude.ai') return 'Claude';
     if (host === 'gemini.google.com') return 'Gemini';
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function getChatIdFromTabUrl(url?: string): string | null {
+  if (!url) return null;
+  try {
+    const { hostname, pathname } = new URL(url);
+    if (hostname === 'chatgpt.com' || hostname === 'chat.openai.com') {
+      return pathname.match(/\/c\/([a-zA-Z0-9-]+)/)?.[1] ?? null;
+    }
+    if (hostname === 'claude.ai') {
+      return pathname.match(/\/chat\/([a-zA-Z0-9-]+)/)?.[1] ?? null;
+    }
+    if (hostname === 'gemini.google.com') {
+      return pathname.match(/\/(?:app|gem\/[^/]+)\/([a-zA-Z0-9_-]+)/)?.[1] ?? null;
+    }
     return null;
   } catch {
     return null;
@@ -115,20 +134,18 @@ async function init() {
     return;
   }
 
-  // Check if this chat already exists in the connected folder (without prompting for permission)
-  if (cachedVaultHandle && tab?.id && (await hasReadPermission(cachedVaultHandle))) {
-    try {
-      const res = (await chrome.tabs.sendMessage(tab.id, {
-        type: 'GET_CHAT_ID',
-      } satisfies ContentMessage)) as ChatIdResponse | undefined;
-      if (res?.chatId) {
-        const existing = await findExistingNoteByChatId(cachedVaultHandle, res.chatId);
-        if (existing) {
-          showExistingBanner(existing, settings.obsidianVaultName);
-        }
-      }
-    } catch {
-      // Content script may not be ready yet; ignore
+  // Check if this chat already exists in the connected folder (or local export index)
+  const chatId = getChatIdFromTabUrl(tab?.url);
+  if (cachedVaultHandle && chatId) {
+    let existing: string | null = null;
+    if (await hasReadPermission(cachedVaultHandle)) {
+      existing = await findExistingNoteByChatId(cachedVaultHandle, chatId);
+    }
+    if (!existing) {
+      existing = await getRecordedExport(chatId);
+    }
+    if (existing) {
+      showExistingBanner(existing, settings.obsidianVaultName);
     }
   }
 }
@@ -206,6 +223,7 @@ exportBtn.addEventListener('click', async () => {
 
     if (vaultHandle) {
       const result = await writeNoteToVault(vaultHandle, formatted, settings, chatId);
+      await recordExport(chatId, result.filename);
       const verb = result.status === 'updated' ? 'Updated existing note' : 'Created note';
       const obsidianUrl = buildObsidianUrl(result.filename, settings.obsidianVaultName);
       showExistingBanner(result.filename, settings.obsidianVaultName);
