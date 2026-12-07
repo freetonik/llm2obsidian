@@ -1,26 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#312E81" />
-      <stop offset="100%" stop-color="#0F172A" />
-    </linearGradient>
-    <mask id="gem-cutout">
+    <mask id="plus-cutout">
       <rect width="128" height="128" fill="white" />
-      <!-- Balanced chevron-style downward arrow aligned with the gem's lower facets -->
-      <polygon points="59,44 69,44 69,66 76,60 80,64 64,83 48,64 52,60 59,66" fill="black" />
+      <rect x="59" y="44" width="10" height="36" rx="2.5" fill="black" />
+      <rect x="46" y="57" width="36" height="10" rx="2.5" fill="black" />
     </mask>
   </defs>
-  <rect x="4" y="4" width="120" height="120" rx="26" fill="url(#bg)" />
-  <g mask="url(#gem-cutout)">
-    <polygon points="64,17 33,42 64,35" fill="#FFFFFF" />
-    <polygon points="64,17 95,42 64,35" fill="#DDD6FE" />
-    <polygon points="33,42 45,50 45,82 33,86" fill="#EDE9FE" />
-    <polygon points="95,42 83,50 83,82 95,86" fill="#C4B5FD" />
-    <polygon points="64,35 33,42 45,50" fill="#F5F3FF" />
-    <polygon points="64,35 95,42 83,50" fill="#DDD6FE" />
-    <polygon points="64,35 45,50 45,82 64,93 83,82 83,50" fill="#F5F3FF" />
-    <polygon points="64,35 45,50 45,82 58,48" fill="#FFFFFF" />
-    <polygon points="33,86 45,82 64,93 64,111" fill="#DDD6FE" />
-    <polygon points="95,86 83,82 64,93 64,111" fill="#C4B5FD" />
+  <g mask="url(#plus-cutout)">
+    <!-- Top peak facets -->
+    <polygon points="64,6 25,36 64,27" fill="#A855F7" />
+    <polygon points="64,6 103,36 64,27" fill="#7C3AED" />
+    <!-- Left & right side bevels -->
+    <polygon points="25,36 41,46 41,84 25,90" fill="#6D28D9" />
+    <polygon points="103,36 87,46 87,84 103,90" fill="#5B21B6" />
+    <!-- Upper shoulder facets -->
+    <polygon points="64,27 25,36 41,46" fill="#9333EA" />
+    <polygon points="64,27 103,36 87,46" fill="#6D28D9" />
+    <!-- Main center crystal face + specular highlight -->
+    <polygon points="64,27 41,46 41,84 64,97 87,84 87,46" fill="#7C3AED" />
+    <polygon points="64,27 41,46 41,84 56,43" fill="#C084FC" />
+    <!-- Bottom tip facets -->
+    <polygon points="25,90 41,84 64,97 64,122" fill="#5B21B6" />
+    <polygon points="103,90 87,84 64,97 64,122" fill="#4C1D95" />
   </g>
 </svg>
