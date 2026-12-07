@@ -101,7 +101,9 @@ connectVaultBtn.addEventListener('click', () => {
   chrome.runtime.openOptionsPage();
 });
 
-async function extractAndFormat(settings: ExportSettings): Promise<FormattedNote> {
+async function extractAndFormat(
+  settings: ExportSettings,
+): Promise<{ formatted: FormattedNote; chatId: string }> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id) throw new Error('No active tab found.');
 
@@ -116,7 +118,10 @@ async function extractAndFormat(settings: ExportSettings): Promise<FormattedNote
     throw new Error(response.error);
   }
 
-  return formatForObsidian(response.data, settings);
+  return {
+    formatted: formatForObsidian(response.data, settings),
+    chatId: response.data.id,
+  };
 }
 
 function setBusy(busy: boolean, label?: string) {
@@ -141,16 +146,16 @@ exportBtn.addEventListener('click', async () => {
     }
 
     const settings = await persistSettings();
-    const formatted = await extractAndFormat(settings);
+    const { formatted, chatId } = await extractAndFormat(settings);
     const attCount = formatted.attachments.length;
     const attSuffix = attCount > 0 ? ` (+${attCount} attachment${attCount > 1 ? 's' : ''})` : '';
 
     if (vaultHandle) {
-      const action = await writeNoteToVault(vaultHandle, formatted, settings);
-      const verb = action === 'updated' ? 'Updated existing note' : 'Created note';
-      const noteNameNoExt = formatted.noteFilename.replace(/\.md$/, '');
+      const result = await writeNoteToVault(vaultHandle, formatted, settings, chatId);
+      const verb = result.status === 'updated' ? 'Updated existing note' : 'Created note';
+      const noteNameNoExt = result.filename.replace(/\.md$/, '');
       const obsidianUrl = `obsidian://open?vault=${encodeURIComponent(vaultHandle.name)}&file=${encodeURIComponent(noteNameNoExt)}`;
-      showFeedback(`${verb}: ${formatted.noteFilename}${attSuffix}`, 'ok', obsidianUrl);
+      showFeedback(`${verb}: ${result.filename}${attSuffix}`, 'ok', obsidianUrl);
     } else {
       const kind = await downloadNoteFallback(formatted, settings);
       showFeedback(
@@ -172,7 +177,7 @@ copyBtn.addEventListener('click', async () => {
 
   try {
     const settings = await persistSettings();
-    const formatted = await extractAndFormat(settings);
+    const { formatted } = await extractAndFormat(settings);
     await navigator.clipboard.writeText(formatted.markdown);
     const attNote =
       formatted.attachments.length > 0

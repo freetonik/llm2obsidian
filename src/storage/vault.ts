@@ -101,22 +101,57 @@ async function writeFileToDir(
   await writable.close();
 }
 
+async function findExistingNoteByChatId(
+  dir: FileSystemDirectoryHandle,
+  chatId: string,
+): Promise<string | null> {
+  if (!chatId) return null;
+  const escaped = chatId.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+  const needle = `chat_id: "${escaped}"`;
+  const dirIter = dir as unknown as {
+    values(): AsyncIterableIterator<FileSystemHandle>;
+  };
+
+  for await (const entry of dirIter.values()) {
+    if (entry.kind !== 'file' || !entry.name.endsWith('.md')) continue;
+    try {
+      const file = await (entry as FileSystemFileHandle).getFile();
+      const head = await file.slice(0, 1024).text();
+      if (head.startsWith('---') && head.includes(needle)) {
+        return entry.name;
+      }
+    } catch {
+      // Ignore unreadable files
+    }
+  }
+  return null;
+}
+
 export async function writeNoteToVault(
   vaultHandle: FileSystemDirectoryHandle,
   note: FormattedNote,
   settings: ExportSettings,
-): Promise<'created' | 'updated'> {
+  chatId?: string,
+): Promise<{ status: 'created' | 'updated'; filename: string }> {
   const notesDir = await getOrCreateSubdir(vaultHandle, settings.notesFolder);
 
+  let targetFilename = note.noteFilename;
   let existed = false;
+
   try {
-    await notesDir.getFileHandle(note.noteFilename, { create: false });
+    await notesDir.getFileHandle(targetFilename, { create: false });
     existed = true;
   } catch {
-    existed = false;
+    if (chatId) {
+      const matched = await findExistingNoteByChatId(notesDir, chatId);
+      if (matched) {
+        targetFilename = matched;
+        existed = true;
+      }
+    }
   }
 
-  await writeFileToDir(notesDir, note.noteFilename, note.markdown);
+  await writeFileToDir(notesDir, targetFilename, note.markdown);
 
   if (note.attachments.length > 0) {
     const attDir = await getOrCreateSubdir(vaultHandle, settings.attachmentsFolder);
@@ -125,7 +160,7 @@ export async function writeNoteToVault(
     }
   }
 
-  return existed ? 'updated' : 'created';
+  return { status: existed ? 'updated' : 'created', filename: targetFilename };
 }
 
 export async function downloadNoteFallback(
