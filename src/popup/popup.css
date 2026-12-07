@@ -137,6 +137,33 @@ button {
   flex-shrink: 0;
 }
 
+.existing-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e40af;
+  font-size: 12px;
+}
+
+.existing-note span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.existing-note a {
+  color: #1d4ed8;
+  font-weight: 600;
+  text-decoration: underline;
+  flex-shrink: 0;
+}
+
 .actions-row {
   display: flex;
   gap: 8px;

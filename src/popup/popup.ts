@@ -3,10 +3,12 @@ import { getSettings, saveSettings } from '../storage/settings';
 import {
   downloadNoteFallback,
   ensureReadWritePermission,
+  findExistingNoteByChatId,
   getVaultHandle,
+  hasReadPermission,
   writeNoteToVault,
 } from '../storage/vault';
-import type { ContentMessage, ContentResponse, ExportSettings } from '../types';
+import type { ChatIdResponse, ContentMessage, ContentResponse, ExportSettings } from '../types';
 
 const platformBadge = document.getElementById('platform-badge') as HTMLSpanElement;
 const vaultStatus = document.getElementById('vault-status') as HTMLDivElement;
@@ -19,7 +21,15 @@ const includeThinkingInput = document.getElementById('include-thinking') as HTML
 const useCalloutsInput = document.getElementById('use-callouts') as HTMLInputElement;
 const exportBtn = document.getElementById('export-btn') as HTMLButtonElement;
 const copyBtn = document.getElementById('copy-btn') as HTMLButtonElement;
+const existingNoteEl = document.getElementById('existing-note') as HTMLDivElement;
 const feedbackEl = document.getElementById('feedback') as HTMLDivElement;
+
+function buildObsidianUrl(filename: string, vaultName: string): string {
+  const noteNameNoExt = filename.replace(/\.md$/, '');
+  return vaultName
+    ? `obsidian://open?vault=${encodeURIComponent(vaultName)}&file=${encodeURIComponent(noteNameNoExt)}`
+    : `obsidian://open?file=${encodeURIComponent(noteNameNoExt)}`;
+}
 
 function showFeedback(text: string, type: 'ok' | 'err', obsidianUrl?: string) {
   feedbackEl.textContent = text;
@@ -52,6 +62,28 @@ function detectPlatformLabel(url?: string): string | null {
 }
 
 let cachedVaultHandle: FileSystemDirectoryHandle | null = null;
+let defaultExportLabel = 'Export to Obsidian';
+
+function showExistingBanner(filename: string, vaultName: string) {
+  existingNoteEl.replaceChildren();
+  const label = document.createElement('span');
+  label.textContent = `Already saved: ${filename}`;
+  label.title = filename;
+
+  const link = document.createElement('a');
+  const url = buildObsidianUrl(filename, vaultName);
+  link.href = url;
+  link.textContent = 'Open';
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    chrome.tabs.create({ url });
+  });
+
+  existingNoteEl.append(label, link);
+  existingNoteEl.hidden = false;
+  defaultExportLabel = 'Update Existing Note';
+  exportBtn.textContent = defaultExportLabel;
+}
 
 async function init() {
   const settings = await getSettings();
@@ -80,6 +112,24 @@ async function init() {
     platformBadge.textContent = 'Unsupported tab';
     exportBtn.disabled = true;
     copyBtn.disabled = true;
+    return;
+  }
+
+  // Check if this chat already exists in the connected folder (without prompting for permission)
+  if (cachedVaultHandle && tab?.id && (await hasReadPermission(cachedVaultHandle))) {
+    try {
+      const res = (await chrome.tabs.sendMessage(tab.id, {
+        type: 'GET_CHAT_ID',
+      } satisfies ContentMessage)) as ChatIdResponse | undefined;
+      if (res?.chatId) {
+        const existing = await findExistingNoteByChatId(cachedVaultHandle, res.chatId);
+        if (existing) {
+          showExistingBanner(existing, settings.obsidianVaultName);
+        }
+      }
+    } catch {
+      // Content script may not be ready yet; ignore
+    }
   }
 }
 
@@ -131,7 +181,7 @@ async function extractAndFormat(
 function setBusy(busy: boolean, label?: string) {
   exportBtn.disabled = busy;
   copyBtn.disabled = busy;
-  exportBtn.textContent = busy && label ? label : 'Export to Obsidian';
+  exportBtn.textContent = busy && label ? label : defaultExportLabel;
 }
 
 exportBtn.addEventListener('click', async () => {
@@ -157,10 +207,8 @@ exportBtn.addEventListener('click', async () => {
     if (vaultHandle) {
       const result = await writeNoteToVault(vaultHandle, formatted, settings, chatId);
       const verb = result.status === 'updated' ? 'Updated existing note' : 'Created note';
-      const noteNameNoExt = result.filename.replace(/\.md$/, '');
-      const obsidianUrl = settings.obsidianVaultName
-        ? `obsidian://open?vault=${encodeURIComponent(settings.obsidianVaultName)}&file=${encodeURIComponent(noteNameNoExt)}`
-        : `obsidian://open?file=${encodeURIComponent(noteNameNoExt)}`;
+      const obsidianUrl = buildObsidianUrl(result.filename, settings.obsidianVaultName);
+      showExistingBanner(result.filename, settings.obsidianVaultName);
       showFeedback(`${verb}: ${result.filename}${attSuffix}`, 'ok', obsidianUrl);
     } else {
       const kind = await downloadNoteFallback(formatted, settings);

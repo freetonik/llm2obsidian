@@ -56,6 +56,13 @@ interface PermissionCapableHandle extends FileSystemDirectoryHandle {
   requestPermission(desc: { mode: 'read' | 'readwrite' }): Promise<PermissionState>;
 }
 
+export async function hasReadPermission(
+  handle: FileSystemDirectoryHandle,
+): Promise<boolean> {
+  const permHandle = handle as PermissionCapableHandle;
+  return (await permHandle.queryPermission({ mode: 'read' })) === 'granted';
+}
+
 export async function ensureReadWritePermission(
   handle: FileSystemDirectoryHandle,
 ): Promise<boolean> {
@@ -101,7 +108,7 @@ async function writeFileToDir(
   await writable.close();
 }
 
-async function findExistingNoteByChatId(
+export async function findExistingNoteByChatId(
   dir: FileSystemDirectoryHandle,
   chatId: string,
 ): Promise<string | null> {
