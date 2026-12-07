@@ -1,17 +1,8 @@
-import { extractCurrentChat, getCurrentChatId } from './extractors';
-import type { ChatIdResponse, ContentMessage, ContentResponse } from './types';
+import { extractCurrentChat } from './extractors';
+import type { ContentMessage, ContentResponse } from './types';
 
 chrome.runtime.onMessage.addListener(
-  (
-    message: ContentMessage,
-    _sender,
-    sendResponse: (res: ContentResponse | ChatIdResponse) => void,
-  ) => {
-    if (message?.type === 'GET_CHAT_ID') {
-      sendResponse({ chatId: getCurrentChatId() });
-      return false;
-    }
-
+  (message: ContentMessage, _sender, sendResponse: (res: ContentResponse) => void) => {
     if (message?.type !== 'EXTRACT_CHAT') return false;
 
     extractCurrentChat()

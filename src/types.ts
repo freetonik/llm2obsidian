@@ -66,6 +66,5 @@ export interface ExtractErrorResponse {
   error: string;
 }
 
-export type ContentMessage = { type: 'EXTRACT_CHAT' } | { type: 'GET_CHAT_ID' };
+export type ContentMessage = { type: 'EXTRACT_CHAT' };
 export type ContentResponse = ExtractResponse | ExtractErrorResponse;
-export type ChatIdResponse = { chatId: string | null };
