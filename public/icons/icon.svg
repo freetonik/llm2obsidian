@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <!-- Outer gem top facets -->
+  <polygon points="64,10 28,36 64,28" fill="#A855F7" />
+  <polygon points="64,10 100,36 64,28" fill="#7C3AED" />
+  <!-- Left & right upper side bevels -->
+  <polygon points="28,36 42,46 42,68 28,68" fill="#6D28D9" />
+  <polygon points="100,36 86,46 86,68 100,68" fill="#5B21B6" />
+  <!-- Upper shoulder facets -->
+  <polygon points="64,28 28,36 42,46" fill="#9333EA" />
+  <polygon points="64,28 100,36 86,46" fill="#6D28D9" />
+  <!-- Inner bright crystal face + specular highlight -->
+  <polygon points="64,28 42,46 42,68 86,68 86,46" fill="#7E22CE" />
+  <polygon points="64,28 42,46 42,68 58,42" fill="#C084FC" />
+  <polygon points="64,28 58,42 42,68 86,68 86,46" fill="#8B5CF6" />
+  <!-- Bottom of the gem becomes the downward arrow -->
+  <polygon points="14,68 64,68 64,118" fill="#5B21B6" />
+  <polygon points="114,68 64,68 64,118" fill="#3B0764" />
+  <!-- Inner arrow facet highlight for depth -->
+  <polygon points="42,68 64,68 64,100" fill="#6D28D9" />
+  <polygon points="86,68 64,68 64,100" fill="#4C1D95" />
+</svg>
