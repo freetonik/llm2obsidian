@@ -178,6 +178,11 @@ async function extractAndFormat(
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tab?.id) throw new Error('No active tab found.');
 
+  await chrome.scripting.executeScript({
+    target: { tabId: tab.id },
+    files: ['content.js'],
+  });
+
   const response = (await chrome.tabs.sendMessage(tab.id, {
     type: 'EXTRACT_CHAT',
   } satisfies ContentMessage)) as ContentResponse | undefined;

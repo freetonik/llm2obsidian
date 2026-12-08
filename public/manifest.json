@@ -5,7 +5,7 @@
   "description": "Export ChatGPT, Claude, and Gemini conversations to Obsidian Markdown with attachments and metadata.",
   "permissions": [
     "activeTab",
-    "downloads",
+    "scripting",
     "storage"
   ],
   "action": {
@@ -30,18 +30,6 @@
     "page": "options.html",
     "open_in_tab": true
   },
-  "content_scripts": [
-    {
-      "matches": [
-        "https://chatgpt.com/*",
-        "https://chat.openai.com/*",
-        "https://claude.ai/*",
-        "https://gemini.google.com/*"
-      ],
-      "js": ["content.js"],
-      "run_at": "document_idle"
-    }
-  ],
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",

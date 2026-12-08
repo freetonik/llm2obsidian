@@ -170,19 +170,24 @@ export async function writeNoteToVault(
   return { status: existed ? 'updated' : 'created', filename: targetFilename };
 }
 
+function triggerBrowserDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
 export async function downloadNoteFallback(
   note: FormattedNote,
   settings: ExportSettings,
 ): Promise<'md' | 'zip'> {
   if (note.attachments.length === 0) {
     const blob = new Blob([note.markdown], { type: 'text/markdown;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    await chrome.downloads.download({
-      url,
-      filename: note.noteFilename,
-      saveAs: false,
-    });
-    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    triggerBrowserDownload(blob, note.noteFilename);
     return 'md';
   }
 
@@ -199,13 +204,7 @@ export async function downloadNoteFallback(
   }
 
   const zipBlob = await zip.generateAsync({ type: 'blob' });
-  const url = URL.createObjectURL(zipBlob);
   const zipName = note.noteFilename.replace(/\.md$/, '.zip');
-  await chrome.downloads.download({
-    url,
-    filename: zipName,
-    saveAs: false,
-  });
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  triggerBrowserDownload(zipBlob, zipName);
   return 'zip';
 }
