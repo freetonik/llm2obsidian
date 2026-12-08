@@ -1,7 +1,6 @@
 import { formatForObsidian, type FormattedNote } from '../formatter/obsidian';
 import { getRecordedExport, getSettings, recordExport, saveSettings } from '../storage/settings';
 import {
-  downloadNoteFallback,
   ensureReadWritePermission,
   findExistingNoteByChatId,
   getVaultHandle,
@@ -118,7 +117,7 @@ async function init() {
     vaultStatus.textContent = `Folder: ${cachedVaultHandle.name}`;
     vaultStatus.classList.add('connected');
   } else {
-    vaultStatus.textContent = 'No folder (will download)';
+    vaultStatus.textContent = 'No folder connected';
     vaultStatus.classList.remove('connected');
   }
 
@@ -214,11 +213,12 @@ exportBtn.addEventListener('click', async () => {
     // Request vault write permission immediately while user activation is active,
     // before any async tab messaging drops the gesture token.
     const vaultHandle = cachedVaultHandle ?? (await getVaultHandle());
-    if (vaultHandle) {
-      const granted = await ensureReadWritePermission(vaultHandle);
-      if (!granted) {
-        throw new Error('Vault write permission was not granted.');
-      }
+    if (!vaultHandle) {
+      throw new Error('No folder connected. Click "Folder..." to choose your Obsidian folder.');
+    }
+    const granted = await ensureReadWritePermission(vaultHandle);
+    if (!granted) {
+      throw new Error('Folder write permission was not granted.');
     }
 
     const settings = await persistSettings();
@@ -226,20 +226,12 @@ exportBtn.addEventListener('click', async () => {
     const attCount = formatted.attachments.length;
     const attSuffix = attCount > 0 ? ` (+${attCount} attachment${attCount > 1 ? 's' : ''})` : '';
 
-    if (vaultHandle) {
-      const result = await writeNoteToVault(vaultHandle, formatted, settings, chatId);
-      await recordExport(chatId, result.filename);
-      const verb = result.status === 'updated' ? 'Updated existing note' : 'Created note';
-      const obsidianUrl = buildObsidianUrl(result.filename, settings.obsidianVaultName);
-      showExistingBanner(result.filename, settings.obsidianVaultName);
-      showFeedback(`${verb}: ${result.filename}${attSuffix}`, 'ok', obsidianUrl);
-    } else {
-      const kind = await downloadNoteFallback(formatted, settings);
-      showFeedback(
-        `Downloaded ${kind === 'zip' ? 'archive' : 'note'}: ${formatted.noteFilename}${attSuffix}`,
-        'ok',
-      );
-    }
+    const result = await writeNoteToVault(vaultHandle, formatted, settings, chatId);
+    await recordExport(chatId, result.filename);
+    const verb = result.status === 'updated' ? 'Updated existing note' : 'Created note';
+    const obsidianUrl = buildObsidianUrl(result.filename, settings.obsidianVaultName);
+    showExistingBanner(result.filename, settings.obsidianVaultName);
+    showFeedback(`${verb}: ${result.filename}${attSuffix}`, 'ok', obsidianUrl);
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     showFeedback(msg, 'err');

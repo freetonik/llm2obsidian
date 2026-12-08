@@ -11,7 +11,7 @@ async function refresh() {
     statusEl.classList.add('connected');
     clearBtn.hidden = false;
   } else {
-    statusEl.textContent = 'No vault folder connected. Exports will download as .md / .zip.';
+    statusEl.textContent = 'No folder connected. Select your Obsidian folder above.';
     statusEl.classList.remove('connected');
     clearBtn.hidden = true;
   }

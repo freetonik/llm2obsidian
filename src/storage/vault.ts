@@ -1,4 +1,3 @@
-import JSZip from 'jszip';
 import type { FormattedNote } from '../formatter/obsidian';
 import type { ExportSettings } from '../types';
 
@@ -168,43 +167,4 @@ export async function writeNoteToVault(
   }
 
   return { status: existed ? 'updated' : 'created', filename: targetFilename };
-}
-
-function triggerBrowserDownload(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
-}
-
-export async function downloadNoteFallback(
-  note: FormattedNote,
-  settings: ExportSettings,
-): Promise<'md' | 'zip'> {
-  if (note.attachments.length === 0) {
-    const blob = new Blob([note.markdown], { type: 'text/markdown;charset=utf-8' });
-    triggerBrowserDownload(blob, note.noteFilename);
-    return 'md';
-  }
-
-  const zip = new JSZip();
-  const notesDir = settings.notesFolder.replace(/^\/+|\/+$/g, '');
-  const attDir = settings.attachmentsFolder.replace(/^\/+|\/+$/g, '');
-
-  const notePath = notesDir ? `${notesDir}/${note.noteFilename}` : note.noteFilename;
-  zip.file(notePath, note.markdown);
-
-  for (const att of note.attachments) {
-    const attPath = attDir ? `${attDir}/${att.vaultFilename}` : att.vaultFilename;
-    zip.file(attPath, base64ToUint8Array(att.dataBase64));
-  }
-
-  const zipBlob = await zip.generateAsync({ type: 'blob' });
-  const zipName = note.noteFilename.replace(/\.md$/, '.zip');
-  triggerBrowserDownload(zipBlob, zipName);
-  return 'zip';
 }
