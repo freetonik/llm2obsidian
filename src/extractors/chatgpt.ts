@@ -96,8 +96,12 @@ function cleanChatGPTText(text: string, refs?: ChatGPTContentRef[]): string {
       let cleaned = seg;
       if (Array.isArray(refs)) {
         for (const ref of refs) {
-          if (ref.matched_text && cleaned.includes(ref.matched_text)) {
-            cleaned = cleaned.split(ref.matched_text).join(formatContentRef(ref));
+          const m = ref.matched_text;
+          if (!m || m.trim().length === 0) continue;
+          // Only replace explicit citation tokens/markers, never plain whitespace or short words
+          if (!m.includes('genui{') && !/[\uE200-\uE2FF]/.test(m) && m.length <= 4) continue;
+          if (cleaned.includes(m)) {
+            cleaned = cleaned.split(m).join(formatContentRef(ref));
           }
         }
       }
