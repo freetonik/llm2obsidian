@@ -7,6 +7,12 @@ function getChatIdFromUrl(): string | null {
   return match ? match[1] : null;
 }
 
+interface ChatGPTContentRef {
+  matched_text?: string;
+  alt?: string;
+  items?: Array<{ title?: string; url?: string; attribution?: string }>;
+}
+
 interface ChatGPTNode {
   id: string;
   parent?: string | null;
@@ -17,6 +23,7 @@ interface ChatGPTNode {
     metadata?: {
       model_slug?: string;
       attachments?: Array<{ id: string; name?: string; mime_type?: string }>;
+      content_references?: ChatGPTContentRef[];
     };
     content?: {
       content_type?: string;
@@ -25,6 +32,81 @@ interface ChatGPTNode {
       text?: string;
     };
   } | null;
+}
+
+function stripGenuiJson(input: string): string {
+  let out = '';
+  let i = 0;
+  while (i < input.length) {
+    if (input.startsWith('genui{', i)) {
+      let depth = 0;
+      let j = i + 5;
+      let inStr = false;
+      let escaped = false;
+      while (j < input.length) {
+        const ch = input[j];
+        if (escaped) {
+          escaped = false;
+        } else if (ch === '\\' && inStr) {
+          escaped = true;
+        } else if (ch === '"') {
+          inStr = !inStr;
+        } else if (!inStr) {
+          if (ch === '{') depth++;
+          else if (ch === '}') {
+            depth--;
+            if (depth === 0) {
+              j++;
+              break;
+            }
+          }
+        }
+        j++;
+      }
+      if (depth === 0) {
+        i = j;
+        continue;
+      }
+    }
+    out += input[i];
+    i++;
+  }
+  return out;
+}
+
+function formatContentRef(ref: ChatGPTContentRef): string {
+  if (Array.isArray(ref.items) && ref.items.length > 0) {
+    const links = ref.items
+      .filter((item) => item.url)
+      .map((item) => {
+        const label = item.attribution || item.title || 'source';
+        return `[${label}](${item.url})`;
+      });
+    if (links.length > 0) return ` (${links.join(', ')})`;
+  }
+  if (ref.alt && !ref.alt.includes('genui{')) return ref.alt;
+  return '';
+}
+
+function cleanChatGPTText(text: string, refs?: ChatGPTContentRef[]): string {
+  const segments = text.split(/(```[\s\S]*?```|`[^`\n]+`)/g);
+  return segments
+    .map((seg, idx) => {
+      if (idx % 2 === 1) return seg;
+      let cleaned = seg;
+      if (Array.isArray(refs)) {
+        for (const ref of refs) {
+          if (ref.matched_text && cleaned.includes(ref.matched_text)) {
+            cleaned = cleaned.split(ref.matched_text).join(formatContentRef(ref));
+          }
+        }
+      }
+      cleaned = cleaned.replace(/[\uE200-\uE2FF][\s\S]*?[\uE200-\uE2FF]/g, '');
+      cleaned = stripGenuiJson(cleaned);
+      return cleaned.replace(/[ \t]+([.,;:!?])/g, '$1').replace(/ {2,}/g, ' ');
+    })
+    .join('')
+    .trim();
 }
 
 async function resolveFileDownloadUrl(
@@ -161,7 +243,11 @@ async function extractViaApi(chatId: string): Promise<ChatExport | null> {
         }
       }
 
-      const content = textParts.join('\n\n').trim();
+      const rawContent = textParts.join('\n\n').trim();
+      const content =
+        role === 'assistant'
+          ? cleanChatGPTText(rawContent, msg.metadata?.content_references)
+          : rawContent;
       if (!content && attachmentIds.length === 0 && !thinking) continue;
 
       // Merge consecutive assistant nodes (e.g. thoughts + final response)
